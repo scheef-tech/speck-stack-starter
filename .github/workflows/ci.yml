@@ -55,10 +55,10 @@ jobs:
           domain="${{ steps.zone.outputs.zone }}"
           token="${{ steps.umami_auth.outputs.token }}"
 
-          site=$(curl -s -H "Authorization: Bearer $token" "$UMAMI_BASE_URL/api/websites")
+          site=$(curl -s -H "Authorization: Bearer $token" "$UMAMI_BASE_URL/api/websites?pageSize=1000")
 
           if echo "$site" | jq empty 2>/dev/null; then
-            match=$(echo "$site" | jq -r --arg domain "$domain" '.data[] | select(.domain==$domain) | .id')
+            match=$(echo "$site" | jq -r --arg domain "$domain" 'first(.data[] | select(.domain==$domain) | .id) // empty')
           else
             echo "❌ Invalid JSON from Umami:"
             echo "$site"
